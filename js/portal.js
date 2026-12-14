@@ -3848,6 +3848,72 @@
   }
 
   // -------------------------------------------------------------- mi fila
+  // v1.28.0: en la app del aeropuerto un despachador puede SACAR un bus de la lista o AÑADIRLO / cambiarlo de puesto
+  // (prelación), siempre con el motivo y una nota. Aquí el conductor ve lo que le hicieron a SU bus. Sale de
+  // fila_cambios (SQL v23), sin correos: no dice quién fue. Si la base no lo tiene, no sale nada.
+  var MOTIVOS_LISTA = {
+    prelacion: "Prelación", gps_danado: "GPS dañado", no_lo_metio: "El sistema no lo había metido",
+    sacado_por_error: "Lo habían sacado por error", otro: "Otro motivo", dano: "Daño mecánico",
+    fuera_de_servicio: "Sale de servicio / fin de turno", cambio_conductor: "Cambio de conductor",
+    despachado_radio: "Ya salió (despachado por radio)", no_esta: "No estaba en el aeropuerto",
+  };
+
+  async function cambiosDeMiBus(interno) {
+    try {
+      var res = await conTiempoLimite(client.rpc("fila_cambios", { p_punto: "Aeropuerto", p_horas: 18 }), 6000);
+      if (res.error) return [];
+      var k = normalizarInterno(interno);
+      return (res.data || []).filter(function (c) { return normalizarInterno(c.interno) === k; });
+    } catch (_) { return []; }
+  }
+
+  function horaDeColombia(iso) {
+    try {
+      return new Date(iso).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit", hour12: false,
+        timeZone: "America/Bogota" });
+    } catch (_) { return horaCorta(iso); }
+  }
+
+  // El aviso para la tarjeta de la fila (o "" si no hay nada que contar). mio: el renglón del bus en la lista, o null
+  // si no está.
+  function avisoCambioLista(cambios, mio) {
+    if (!cambios || !cambios.length) return "";
+    var motivoNota = function (c) {
+      return "<b>" + escapeHtml(MOTIVOS_LISTA[c.motivo] || c.motivo || "") + "</b>" +
+        (c.nota ? " — " + escapeHtml(c.nota) : "");
+    };
+    var vivo = cambios.find(function (c) {
+      return c.tipo === "anadido" && (c.estado === "en_fila" || c.estado === "pedido" || c.estado === "saliendo");
+    });
+    if (mio && String(mio.llegada_tipo || "") === "a_mano" && vivo) {
+      return '<div class="fila-aviso mano">' +
+        "<strong>" + (vivo.movido ? "Un despachador cambió tu bus de puesto en la lista"
+          : "Un despachador puso tu bus en la lista a mano") + "</strong>" +
+        "<span>" + motivoNota(vivo) + "</span>" +
+      "</div>";
+    }
+    if (mio) return "";
+    if (vivo && vivo.estado === "pedido") {
+      return '<div class="fila-aviso mano">' +
+        "<strong>Un despachador está poniendo tu bus en la lista del aeropuerto</strong>" +
+        "<span>Entra en menos de un minuto. " + motivoNota(vivo) + "</span>" +
+      "</div>";
+    }
+    // Lo último que le pasó a su bus: si fue que lo sacaron (y no lo devolvieron), se le cuenta. Solo de las
+    // últimas 4 horas: más viejo ya no explica nada.
+    var ultimo = cambios[0];
+    if (ultimo && ultimo.tipo === "sacado" && ultimo.estado === "sacado" && !ultimo.movido &&
+        Date.now() - Date.parse(ultimo.hora) < 4 * 3600 * 1000) {
+      return '<div class="fila-aviso sacado">' +
+        "<strong>Un despachador sacó tu bus de la lista del aeropuerto a las " + escapeHtml(horaDeColombia(ultimo.hora)) +
+          "</strong>" +
+        "<span>" + motivoNota(ultimo) + "</span>" +
+        "<span>Si vuelves a llegar al aeropuerto, entras a la lista de último. Si es un error, habla con el despachador.</span>" +
+      "</div>";
+    }
+    return "";
+  }
+
   async function cargarFila() {
     var box = $("filaBody");
     var interno = state.vehiculo ? String(state.vehiculo).trim() : null;
@@ -3898,10 +3964,13 @@
         return normalizarInterno(r.interno) === normalizarInterno(interno);
       });
 
+      var cambiosMios = await cambiosDeMiBus(interno);
+
       if (!mio) {
         box.innerHTML =
           '<p class="placeholder">Tu vehículo (' + escapeHtml(interno) +
-          ") no está esperando turno en ningún punto en este momento.</p>";
+          ") no está esperando turno en ningún punto en este momento.</p>" +
+          avisoCambioLista(cambiosMios, null);
         return;
       }
 
@@ -3942,7 +4011,8 @@
               (mio.itinerario ? " · " + (enAeropuerto ? "despachado por " : "") + escapeHtml(mio.itinerario) : "") +
             "</span>" +
           "</div>" +
-        "</div>";
+        "</div>" +
+        (enAeropuerto ? avisoCambioLista(cambiosMios, mio) : "");
     } catch (err) {
       pintarErrorTarjeta(box, "No se pudo cargar la fila.", err, cargarFila);
     }

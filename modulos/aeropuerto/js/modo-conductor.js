@@ -192,6 +192,8 @@
           bus: celdas[3].textContent.trim(),
           puesto: celdas[4].textContent.trim(),
           estado: celdaEstado(tr),
+          // v1.28.0: lo puso un despachador a mano (prelación, GPS dañado...). El motivo sale en el Inicio del portal.
+          aMano: tr.getAttribute("data-tipo") === "a_mano",
         });
       });
     });
@@ -230,7 +232,8 @@
         '<td class="pos"><span class="pos-num">' + (idx + 1) + "</span></td>" +
         '<td class="hora">' + escaparHtml(it.hora) + "</td>" +
         '<td class="hace">' + escaparHtml(it.hace) + "</td>" +
-        '<td class="interno">' + escaparHtml(it.bus) + (esMio ? ' <span class="tu">Tú</span>' : "") + "</td>" +
+        '<td class="interno">' + escaparHtml(it.bus) + (esMio ? ' <span class="tu">Tú</span>' : "") +
+          (it.aMano ? ' <span class="a-mano" title="Lo puso un despachador a mano">a mano</span>' : "") + "</td>" +
         '<td class="col-puesto">' + escaparHtml(it.puesto) + "</td>" +
         '<td class="col-estado">' + it.estado + "</td>" +
       "</tr>";
@@ -294,6 +297,7 @@
               : (antes === 1 ? "Falta 1 bus antes que tú" : "Faltan " + antes + " buses antes que tú")) + "</strong>" +
             "<span>Bus " + escaparHtml(yo.bus) + " · despachado por <b>" + escaparHtml(miRuta) + "</b></span>" +
             "<span>Llegó " + escaparHtml(yo.hora) + (yo.hace ? " · " + escaparHtml(yo.hace) : "") + "</span>" +
+            (yo.aMano ? "<span>Un despachador puso tu bus en este puesto a mano (el motivo está en el Inicio).</span>" : "") +
           "</div>" +
         "</div>" +
         tablaDeRuta(miRuta, lista, "ruta-mia") +

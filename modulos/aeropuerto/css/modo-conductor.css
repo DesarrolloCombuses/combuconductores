@@ -414,3 +414,18 @@ html[data-modo="conductor"]:not([data-sesion="no"]) #loginScreen {
 html[data-modo="conductor"] body {
   padding-bottom: 8px;
 }
+
+/* v1.28.0: el bus que un despachador puso a mano en la lista (prelación, GPS dañado...) */
+html[data-modo="conductor"] .a-mano {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #fef3c7;
+  border: 1px solid #fcd34d;
+  color: #92400e;
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  vertical-align: 1px;
+}

@@ -730,6 +730,22 @@ body:has(.aviso-noticia:not([hidden])) [data-panel="inicio"] .home { padding-bot
 .fila-info strong { display: block; font-size: 17px; font-weight: 750; }
 .fila-info span { font-size: 13.5px; color: var(--ink-2); overflow-wrap: anywhere; }
 
+/* v1.28.0: un despachador sacó el bus de la lista o lo puso a mano (con el motivo) */
+.fila-aviso {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.fila-aviso strong { font-size: 13.5px; font-weight: 700; }
+.fila-aviso.mano { background: var(--warn-soft); color: var(--warn-ink); border: 1px solid #f3d58a; }
+.fila-aviso.sacado { background: var(--danger-soft); color: var(--danger); border: 1px solid #f5b5ae; }
+
 /* --- Viajes de hoy --- */
 .viajes-hero { display: flex; align-items: center; gap: 14px; }
 .viajes-total {

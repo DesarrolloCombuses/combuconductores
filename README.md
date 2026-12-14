@@ -562,6 +562,24 @@ que $240.000 son en tiquetes y $140.000 en efectivo (7 pasajeros).
   de 19 dice *"Máximo 19 pasajeros: es el cupo del bus"* y el botón Guardar se apaga; igual si tiquetes y cívicas
   pasan de los pasajeros. La lectura que escribe dice cómo le queda el viaje anterior (si no cuadra, avisa).
 
+### El conductor ve si un despachador sacó o puso su bus en la lista (v1.28.0)
+
+Pedido del usuario el 14-dic-2026: en la app de Llegadas del aeropuerto (despachosaeropuerto v1.36.0) un despachador
+puede **sacar** un bus de la lista o **añadirlo / cambiarlo de puesto** (prelación), siempre con el motivo y una nota;
+*"y que en la aplicación del portal de conductor se sepa"*.
+
+- **Inicio → Mi fila** (`cargarFila()`, `avisoCambioLista()`): lee `fila_cambios` (SQL v23, sin correos: no dice quién
+  fue) y, para SU bus:
+  - si está en la lista puesto a mano: *"Un despachador puso tu bus en la lista a mano"* (o *"…cambió tu bus de
+    puesto…"*) con el motivo y la nota, en amarillo;
+  - si no está y lo están metiendo: *"Un despachador está poniendo tu bus en la lista del aeropuerto"*;
+  - si no está y lo último que le pasó (en las últimas 4 horas) fue que lo sacaron: *"Un despachador sacó tu bus de
+    la lista del aeropuerto a las HH:MM"*, el motivo y la nota, y que si vuelve a llegar entra de último. En rojo.
+- **Pestaña Aeropuerto → Lista:** los buses puestos a mano llevan la etiqueta **a mano** (`main.js` pone
+  `data-tipo` en cada fila y `modo-conductor.js` la lee); en la tarjeta de arriba, si es el suyo, dice que el motivo
+  está en el Inicio.
+- Si la base no tiene la v23, no sale nada nuevo.
+
 ### Sin Asistencia y la tarjeta del bus en todo el día (v1.27.0)
 
 Pedido del usuario el 19-nov-2026: *"deshabilitar el uso del biométrico por parte de los conductores"* en el portal

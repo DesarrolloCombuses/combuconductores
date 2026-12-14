@@ -700,7 +700,7 @@
                 const mov = estadoMovimiento(fresca ? fresca.speed : null);
                 const puesto = puestoPorInterno(r.interno);
                 return `
-                    <tr class="bus-row" data-vehicle-id="${escapeHtml(r.vehicle_id || "")}" tabindex="0" role="button" aria-label="Asignar itinerario al bus ${escapeHtml(r.interno || "")}">
+                    <tr class="bus-row" data-vehicle-id="${escapeHtml(r.vehicle_id || "")}" data-tipo="${escapeHtml(r.llegada_tipo || "")}" tabindex="0" role="button" aria-label="Asignar itinerario al bus ${escapeHtml(r.interno || "")}">
                         <td class="pos">${r._posGrupo ?? "-"}</td>
                         <td class="hora">${escapeHtml(formatHora(r.llegada_aeropuerto))}</td>
                         <td class="hace">${escapeHtml(hace)}</td>
